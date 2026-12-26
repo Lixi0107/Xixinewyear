@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>新年快乐 · Happy New Year</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    background: #9c0b10;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                 "Source Han Sans SC", system-ui, -apple-system, sans-serif;
+    color: #fff6e0;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* ========== 红金国风背景 ========== */
+  .festive-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 90% 75% at 56% 34%,
+        #e83522 0%, #cf1814 42%, #a90c10 74%, #7d0509 100%);
+  }
+
+  .festive-bg svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 如果本地有同款原图 bg.jpg，可取消下面注释自动覆盖为位图 */
+  /*
+  .festive-bg {
+    background: url("bg.jpg") center / cover no-repeat;
+  }
+  .festive-bg svg { display: none; }
+  */
+
+  .paper-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.18;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  /* ========== 烟花画布 ========== */
+  #fw {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 2; pointer-events: none;
+    mix-blend-mode: screen;
+  }
+
+  /* ========== 金粉粒子画布 ========== */
+  #particles {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 3; pointer-events: none;
+  }
+
+  /* ========== 弹幕层（在对联后方 z=4） ========== */
+  .danmaku {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .danmaku-item {
+    position: absolute;
+    left: 100%;
+    white-space: nowrap;
+    line-height: 1.25;
+    font-weight: 400;
+    font-family: "STXingkai", "华文行楷", "Xingkai SC", "行楷",
+                 "STKaiti", "KaiTi", "Kaiti SC", "楷体", serif;
+    letter-spacing: 0.06em;
+    will-change: transform;
+    animation-name: danmakuMove;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  @keyframes danmakuMove {
+    from { transform: translateX(0); }
+    to   { transform: translateX(calc(-100vw - 100%)); }
+  }
+
+  /* ========== 动态小灯笼 ========== */
+  .lanterns {
+    position: fixed; inset: 0; z-index: 5;
+    pointer-events: none; overflow: hidden;
+  }
+  .lantern {
+    position: absolute; width: 38px; height: 50px;
+    border-radius: 50% / 45%;
+    background: radial-gradient(circle at 34% 26%,
+      #ffe29c 0%, #e53b28 36%, #b31214 70%, #6b0608 100%);
+    box-shadow: 0 0 20px rgba(255, 200, 90, 0.55),
+                inset 0 -6px 12px rgba(60, 0, 0, 0.5),
+                inset 0 2px 5px rgba(255, 235, 190, 0.35);
+    transform-origin: 50% -14px;
+    transform: scale(var(--s, 1));
+    animation: swing 6.5s ease-in-out infinite,
+               lanternGlow 4s ease-in-out infinite;
+  }
+  .lantern::before {
+    content: ""; position: absolute; top: -6px; left: 50%;
+    transform: translateX(-50%); width: 18px; height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(#fff0b8, #a87818);
+  }
+  .lantern::after {
+    content: ""; position: absolute; bottom: -20px; left: 50%;
+    transform: translateX(-50%); width: 2px; height: 20px;
+    background: linear-gradient(#ffd76e, rgba(255, 200, 90, 0));
+  }
+  @keyframes swing {
+    0%, 100% { transform: scale(var(--s, 1)) rotate(-3.5deg); }
+    50%      { transform: scale(var(--s, 1)) rotate(3.5deg); }
+  }
+  @keyframes lanternGlow {
+    0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 190, 80, 0.45)); }
+    50%      { filter: drop-shadow(0 0 18px rgba(255, 220, 130, 0.88)); }
+  }
+
+  /* ========== 闪屏层 ========== */
+  .flash {
+    position: fixed; inset: 0; z-index: 8;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 40%,
+      rgba(255, 246, 210, 0.62),
+      rgba(255, 190, 90, 0.18) 42%,
+      transparent 74%);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    mix-blend-mode: screen;
+  }
+  .flash.on { opacity: 1; transition: opacity 0.06s ease; }
+
+  /* ========== 主体 ========== */
+  .stage {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 9vh 20px 6vh;
+    text-align: center;
+  }
+
+  .stage.shake { animation: shake 0.6s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3px, 2px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, -1px); }
+    80% { transform: translate(2px, 1px); }
+  }
+
+  .stage.ended {
+    justify-content: flex-start;
+    padding-top: 4vh;
+  }
+  .stage.ended > *:not(.title) { display: none; }
+  .stage.ended .title {
+    transform: none;
+    animation: titleGlow 4s ease-in-out infinite,
+               titleSheen 7s linear infinite;
+  }
+
+  .eyebrow {
+    margin: 0 0 12px;
+    font-size: clamp(0.64rem, 2vw, 0.82rem);
+    font-weight: 500;
+    letter-spacing: 0.66em;
+    text-indent: 0.66em;
+    color: rgba(255, 222, 140, 0.85);
+    text-shadow: 0 1px 6px rgba(120, 0, 0, 0.6);
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(2.7rem, 10.8vw, 6.6rem);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+    line-height: 1.1;
+    font-family: "STXingkai", "华文行楷", "Xingkai SC", "行楷",
+                 "STKaiti", "KaiTi", "Kaiti SC", "楷体", serif;
+    background: linear-gradient(110deg,
+      #fffbe6 0%, #ffe28a 22%, #fff9dc 36%, #f0b93a 54%,
+      #ffe596 70%, #c98916 88%, #fffbe6 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: titleGlow 4.5s ease-in-out infinite,
+               titleSheen 8s linear infinite;
+    transition: transform 0.5s cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+  @keyframes titleGlow {
+    0%, 100% { filter: drop-shadow(0 2px 4px rgba(90, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(255, 205, 90, 0.45)); }
+    50%      { filter: drop-shadow(0 2px 4px rgba(90, 0, 0, 0.65)) drop-shadow(0 0 46px rgba(255, 225, 130, 0.85)); }
+  }
+  @keyframes titleSheen {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  .countdown-panel {
+    margin-top: 26px;
+    padding: 18px 24px 20px;
+    border-radius: 18px;
+    background: linear-gradient(180deg,
+      rgba(128, 8, 12, 0.52),
+      rgba(86, 4, 8, 0.62));
+    border: 1px solid rgba(255, 210, 110, 0.42);
+    box-shadow: 0 14px 40px rgba(50, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 236, 180, 0.25),
+                0 0 36px rgba(255, 170, 50, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .countdown-label {
+    margin: 0 0 12px;
+    font-size: clamp(0.74rem, 2.2vw, 0.9rem);
+    letter-spacing: 0.16em;
+    color: rgba(255, 234, 185, 0.82);
+  }
+  .countdown-label span { color: #ffe07a; font-weight: 700; }
+
+  .countdown {
+    display: flex;
+    gap: clamp(8px, 2vw, 14px);
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .unit {
+    min-width: clamp(56px, 14vw, 78px);
+    padding: 10px 6px 9px;
+    border-radius: 12px;
+    background: linear-gradient(180deg,
+      rgba(255, 235, 175, 0.14),
+      rgba(255, 235, 175, 0.04));
+    border: 1px solid rgba(255, 210, 110, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 245, 210, 0.2),
+                0 4px 14px rgba(50, 0, 0, 0.3);
+  }
+  .unit .num {
+    display: block;
+    font-size: clamp(1.35rem, 5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: #ffe28a;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 16px rgba(255, 200, 80, 0.45);
+  }
+  .unit .label {
+    display: block; margin-top: 4px;
+    font-size: 0.66rem; letter-spacing: 0.24em; text-indent: 0.24em;
+    color: rgba(255, 228, 175, 0.65);
+  }
+
+  .wish {
+    min-height: 1.5em;
+    margin: 0 0 16px;
+    font-size: clamp(0.88rem, 2.8vw, 1.05rem);
+    letter-spacing: 0.12em;
+    font-family: "STXingkai", "华文行楷", "Xingkai SC", "行楷",
+                 "STKaiti", "KaiTi", "Kaiti SC", "楷体", serif;
+    color: #ffe3a0;
+    text-shadow: 0 1px 6px rgba(90, 0, 0, 0.6);
+    transition: opacity 0.4s ease;
+  }
+
+  .btn-row {
+    display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+  }
+
+  .btn {
+    position: relative;
+    padding: 12px 32px;
+    border: 1px solid rgba(255, 215, 120, 0.72);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: clamp(0.82rem, 2.7vw, 0.96rem);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #5a1204;
+    background: linear-gradient(180deg, #fff3c4 0%, #ffd264 48%, #e59b1c 100%);
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255, 170, 40, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    transition: transform 0.18s ease, filter 0.22s ease, box-shadow 0.22s ease;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+    box-shadow: 0 10px 30px rgba(255, 190, 60, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .btn:active { transform: translateY(0) scale(0.985); }
+
+  .btn-secondary {
+    color: #fff2cf;
+    background: linear-gradient(180deg,
+      rgba(160, 20, 16, 0.72),
+      rgba(104, 8, 10, 0.82));
+    border-color: rgba(255, 210, 110, 0.55);
+    box-shadow: 0 6px 20px rgba(40, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 235, 180, 0.25);
+  }
+  .btn-secondary:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 10px 26px rgba(255, 180, 70, 0.32),
+                inset 0 1px 0 rgba(255, 235, 180, 0.35);
+  }
+
+  /* ========== 金色画卷对联（初始完全隐藏） ========== */
+  .couplet {
+    --ch: clamp(245px, 46vh, 450px);
+    position: fixed;
+    top: 53%;
+    z-index: 15;
+    width: clamp(56px, 9.4vw, 82px);
+    height: var(--ch);
+    transform: translateY(-50%);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .couplet.show {
+    opacity: 1;
+    visibility: visible;
+  }
+  .couplet.left  { left:  clamp(10px, 4vw, 68px); }
+  .couplet.right { right: clamp(10px, 4vw, 68px); }
+
+  .couplet-paper {
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: "STXingkai", "华文行楷", "Xingkai SC", "行楷",
+                 "STKaiti", "KaiTi", "Kaiti SC", serif;
+    font-weight: 400;
+    font-size: clamp(1rem, 3.2vw, 1.52rem);
+    color: #7a0c0c;
+    background:
+      linear-gradient(158deg,
+        #fbf0cc 0%,
+        #efdc9f 26%,
+        #dfc378 52%,
+        #f0e0ad 76%,
+        #f9eec8 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(140, 105, 30, 0.58),
+      inset 0 0 0 5px rgba(252, 240, 200, 0.42),
+      inset 0 0 0 6px rgba(140, 105, 30, 0.3),
+      inset 0 0 46px rgba(120, 84, 18, 0.16),
+      0 16px 44px rgba(45, 0, 0, 0.55),
+      0 0 28px rgba(255, 195, 75, 0.28);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 5s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  .couplet.left  .couplet-paper { transition-delay: 0.15s; }
+  .couplet.right .couplet-paper { transition-delay: 0.35s; }
+  .couplet.show .couplet-paper  { clip-path: inset(0 0 0 0); }
+
+  .couplet-paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.18;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .couplet-paper::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: -55%;
+    height: 55%;
+    background: linear-gradient(180deg,
+      rgba(255, 255, 250, 0) 0%,
+      rgba(255, 255, 245, 0.52) 48%,
+      rgba(255, 255, 250, 0) 100%);
+    animation: paperSweep 7s linear infinite;
+    pointer-events: none;
+    z-index: 2;
+  }
+  @keyframes paperSweep {
+    0%   { transform: translateY(0); opacity: 0; }
+    14%  { opacity: 0.85; }
+    100% { transform: translateY(340%); opacity: 0; }
+  }
+
+  .couplet-paper span {
+    position: relative;
+    z-index: 1;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    text-shadow: 0 1px 0 rgba(255, 250, 230, 0.6),
+                 0 0 18px rgba(150, 90, 20, 0.18);
+  }
+
+  .couplet-rod {
+    position: absolute;
+    left: -8px; right: -8px;
+    height: 13px;
+    border-radius: 7px;
+    background:
+      linear-gradient(180deg,
+        rgba(255, 240, 200, 0.3) 0%,
+        rgba(255, 240, 200, 0) 18%),
+      linear-gradient(180deg,
+        #4a351a 0%, #2b1e0d 38%, #150e05 72%, #1e1409 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(232, 207, 148, 0.45),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+      0 4px 12px rgba(0, 0, 0, 0.55);
+    z-index: 3;
+  }
+  .couplet-rod::before,
+  .couplet-rod::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 5px;
+    height: 17px;
+    transform: translateY(-50%);
+    border-radius: 2px;
+    background: linear-gradient(180deg, #f0d48a, #a8822a 55%, #6b4a12);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+  .couplet-rod::before { left: -3px; }
+  .couplet-rod::after  { right: -3px; }
+
+  .couplet-rod.top { top: -7px; }
+  .couplet-rod.bottom {
+    top: 0;
+    transform: translateY(0);
+    transition: transform 5s cubic-bezier(0.42, 0, 0.58, 1);
+  }
+  .couplet.left  .couplet-rod.bottom { transition-delay: 0.15s; }
+  .couplet.right .couplet-rod.bottom { transition-delay: 0.35s; }
+  .couplet.show .couplet-rod.bottom {
+    transform: translateY(calc(var(--ch) - 13px));
+    animation: rodGlow 3s ease-in-out 5.2s infinite;
+  }
+  @keyframes rodGlow {
+    0%, 100% {
+      box-shadow:
+        inset 0 1px 0 rgba(232, 207, 148, 0.45),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+        0 4px 12px rgba(0, 0, 0, 0.55),
+        0 0 8px rgba(255, 205, 90, 0.35);
+    }
+    50% {
+      box-shadow:
+        inset 0 1px 0 rgba(245, 225, 175, 0.65),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+        0 4px 12px rgba(0, 0, 0, 0.55),
+        0 0 24px rgba(255, 215, 110, 0.9);
+    }
+  }
+
+  /* ========== 深红丝绒横幅（初始隐藏） ========== */
+  .banner {
+    position: fixed;
+    left: 50%;
+    bottom: 6.5vh;
+    z-index: 20;
+    width: min(86vw, 700px);
+    padding: 18px 28px;
+    border-radius: 10px;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateX(-50%);
+    color: #fff0c2;
+    font-weight: 400;
+    font-family: "STXingkai", "华文行楷", "Xingkai SC", "行楷",
+                 "STKaiti", "KaiTi", "Kaiti SC", "楷体", serif;
+    font-size: clamp(1rem, 4vw, 1.9rem);
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+    background:
+      linear-gradient(180deg,
+        rgba(255, 225, 180, 0.09) 0%,
+        rgba(255, 225, 180, 0) 22%,
+        rgba(0, 0, 0, 0.2) 100%),
+      linear-gradient(90deg,
+        rgba(74, 8, 12, 0) 0%,
+        #6e1016 10%,
+        #8e1620 30%,
+        #a01b26 50%,
+        #8e1620 70%,
+        #6e1016 90%,
+        rgba(74, 8, 12, 0) 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 215, 115, 0.55),
+      inset 0 0 0 4px rgba(120, 12, 18, 0.55),
+      inset 0 0 0 5px rgba(255, 215, 115, 0.28),
+      inset 0 1px 0 rgba(255, 240, 210, 0.28),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+      0 0 48px rgba(255, 190, 75, 0.32),
+      0 14px 38px rgba(0, 0, 0, 0.48);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55),
+                 0 0 20px rgba(255, 220, 130, 0.38);
+    clip-path: inset(0 50% 0 50%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      clip-path 2.8s cubic-bezier(0.42, 0, 0.58, 1) 3.2s,
+      opacity 0.7s ease 3.2s,
+      visibility 0s linear 3.2s;
+  }
+  .banner.show {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    visibility: visible;
+    animation: bannerGlow 3.4s ease-in-out 6s infinite;
+  }
+  @keyframes bannerGlow {
+    0%, 100% {
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 215, 115, 0.55),
+        inset 0 0 0 4px rgba(120, 12, 18, 0.55),
+        inset 0 0 0 5px rgba(255, 215, 115, 0.28),
+        inset 0 1px 0 rgba(255, 240, 210, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+        0 0 42px rgba(255, 190, 75, 0.28),
+        0 14px 38px rgba(0, 0, 0, 0.48);
+    }
+    50% {
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 230, 150, 0.75),
+        inset 0 0 0 4px rgba(120, 12, 18, 0.55),
+        inset 0 0 0 5px rgba(255, 215, 115, 0.4),
+        inset 0 1px 0 rgba(255, 245, 220, 0.4),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+        0 0 78px rgba(255, 205, 95, 0.72),
+        0 14px 38px rgba(0, 0, 0, 0.48);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .couplet { --ch: clamp(195px, 38vh, 310px); }
+    .banner  { bottom: 5vh; width: 86vw; }
+  }
+
+  @media (max-height: 660px) {
+    .stage { padding-top: 5vh; }
+    .title { font-size: clamp(2.1rem, 8.4vw, 3.8rem); }
+    .countdown-panel { padding: 12px 16px 14px; margin-top: 16px; }
+    .couplet { --ch: clamp(175px, 36vh, 285px); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 红金国风背景 -->
+  <div class="festive-bg" aria-hidden="true">
+    <svg viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="bgRed" cx="58%" cy="32%" r="78%">
+          <stop offset="0%"  stop-color="#ef3a22"/>
+          <stop offset="36%" stop-color="#d11a15"/>
+          <stop offset="72%" stop-color="#a50b10"/>
+          <stop offset="100%" stop-color="#780408"/>
+        </radialGradient>
+
+        <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#fff7cf"/>
+          <stop offset="28%"  stop-color="#ffe07a"/>
+          <stop offset="58%"  stop-color="#e9aa2a"/>
+          <stop offset="82%"  stop-color="#ffd76e"/>
+          <stop offset="100%" stop-color="#b87610"/>
+        </linearGradient>
+
+        <linearGradient id="cutRed" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#ff4a32"/>
+          <stop offset="55%"  stop-color="#dc1e18"/>
+          <stop offset="100%" stop-color="#960a0d"/>
+        </linearGradient>
+
+        <linearGradient id="ribbon" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%"   stop-color="#ffe9a8"/>
+          <stop offset="35%"  stop-color="#e6485a"/>
+          <stop offset="70%"  stop-color="#b31b46"/>
+          <stop offset="100%" stop-color="#ffd56b"/>
+        </linearGradient>
+
+        <filter id="glowGold" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="6" result="b"/>
+          <feMerge>
+            <feMergeNode in="b"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <g id="cloud">
+          <path d="M-88 22
+                   C-96 -2 -70 -22 -46 -14
+                   C-42 -40 -4 -46 14 -24
+                   C34 -44 74 -34 78 -8
+                   C104 -6 112 18 92 30
+                   C80 38 60 38 42 34
+                   C28 46 -6 46 -22 34
+                   C-42 44 -76 42 -88 22 Z"
+                fill="url(#gold)"/>
+          <path d="M-48 -2 C-46 -16 -26 -18 -20 -4 C-16 6 -28 14 -38 8"
+                fill="none" stroke="#9f670c" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M10 -12 C18 -24 38 -20 40 -4 C41 8 28 14 18 8"
+                fill="none" stroke="#9f670c" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M66 8 C76 4 84 10 80 18 C76 24 66 22 62 16"
+                fill="none" stroke="#9f670c" stroke-width="4" stroke-linecap="round"/>
+          <path d="M88 24 C118 26 148 22 176 10 C146 32 112 40 78 36 Z"
+                fill="url(#gold)"/>
+          <path d="M-82 28 C-112 34 -140 30 -164 18 C-138 42 -104 46 -72 38 Z"
+                fill="url(#gold)"/>
+        </g>
+      </defs>
+
+      <rect width="900" height="1600" fill="url(#bgRed)"/>
+
+      <radialGradient id="centerGlow" cx="54%" cy="34%" r="44%">
+        <stop offset="0%" stop-color="#ff6a3d" stop-opacity="0.38"/>
+        <stop offset="60%" stop-color="#e02818" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#800508" stop-opacity="0"/>
+      </radialGradient>
+      <rect width="900" height="1600" fill="url(#centerGlow)"/>
+
+      <!-- 暗红剪纸灯笼 -->
+      <g opacity="0.42">
+        <g transform="translate(42, 960)">
+          <ellipse cx="0" cy="0" rx="86" ry="110" fill="url(#cutRed)"/>
+          <ellipse cx="0" cy="0" rx="64" ry="88" fill="none" stroke="#8a0609" stroke-width="5"/>
+          <path d="M0 -108 V108 M-42 -94 C-20 -40 -20 40 -42 94 M42 -94 C20 -40 20 40 42 94"
+                stroke="#8a0609" stroke-width="5" fill="none"/>
+          <rect x="-34" y="-122" width="68" height="14" rx="4" fill="url(#gold)"/>
+          <rect x="-30" y="108" width="60" height="12" rx="4" fill="url(#gold)"/>
+        </g>
+        <g transform="translate(856, 560)">
+          <ellipse cx="0" cy="0" rx="72" ry="92" fill="url(#cutRed)"/>
+          <ellipse cx="0" cy="0" rx="52" ry="72" fill="none" stroke="#8a0609" stroke-width="4"/>
+          <path d="M0 -90 V90 M-34 -78 C-16 -32 -16 32 -34 78 M34 -78 C16 -32 16 32 34 78"
+                stroke="#8a0609" stroke-width="4" fill="none"/>
+        </g>
+      </g>
+
+      <!-- 金粉 -->
+      <g fill="#ffe28a">
+        <circle cx="210" cy="140" r="3" opacity="0.9"/>
+        <circle cx="255" cy="96" r="2.4" opacity="0.8"/>
+        <circle cx="330" cy="120" r="3.2" opacity="0.85"/>
+        <circle cx="285" cy="215" r="2.2" opacity="0.75"/>
+        <circle cx="390" cy="155" r="2.6" opacity="0.8"/>
+        <circle cx="165" cy="245" r="2.5" opacity="0.8"/>
+        <circle cx="445" cy="92" r="2" opacity="0.75"/>
+        <circle cx="235" cy="310" r="3" opacity="0.75"/>
+        <circle cx="320" cy="275" r="2" opacity="0.7"/>
+        <circle cx="720" cy="240" r="2.6" opacity="0.75"/>
+        <circle cx="780" cy="320" r="3.2" opacity="0.8"/>
+        <circle cx="690" cy="390" r="2.2" opacity="0.7"/>
+        <circle cx="825" cy="460" r="2.4" opacity="0.75"/>
+        <circle cx="520" cy="1320" r="3" opacity="0.85"/>
+        <circle cx="590" cy="1280" r="2.6" opacity="0.8"/>
+        <circle cx="650" cy="1360" r="3.4" opacity="0.85"/>
+        <circle cx="470" cy="1390" r="2.8" opacity="0.8"/>
+        <circle cx="560" cy="1450" r="3.2" opacity="0.85"/>
+        <circle cx="700" cy="1430" r="2.6" opacity="0.8"/>
+        <circle cx="410" cy="1480" r="2.4" opacity="0.75"/>
+        <circle cx="780" cy="1380" r="2.8" opacity="0.8"/>
+        <circle cx="330" cy="1510" r="2.2" opacity="0.7"/>
+        <circle cx="620" cy="1520" r="2.6" opacity="0.75"/>
+      </g>
+
+      <radialGradient id="bottomDust" cx="64%" cy="88%" r="42%">
+        <stop offset="0%" stop-color="#ffd772" stop-opacity="0.55"/>
+        <stop offset="45%" stop-color="#e89b24" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#7d0509" stop-opacity="0"/>
+      </radialGradient>
+      <rect width="900" height="1600" fill="url(#bottomDust)"/>
+
+      <!-- 金色祥云 -->
+      <g transform="translate(215, 195) scale(1.48)" filter="url(#glowGold)">
+        <use href="#cloud"/>
+      </g>
+      <g transform="translate(170, 355) scale(1.02)" filter="url(#glowGold)">
+        <use href="#cloud"/>
+      </g>
+      <g transform="translate(68, 675) scale(0.58)" filter="url(#glowGold)">
+        <use href="#cloud"/>
+      </g>
+      <g transform="translate(770, 785) scale(1.05) rotate(3)" filter="url(#glowGold)">
+        <use href="#cloud"/>
+      </g>
+      <g transform="translate(135, 1210) scale(0.82)" filter="url(#glowGold)">
+        <use href="#cloud"/>
+      </g>
+      <g transform="translate(735, 1175) scale(1.28)" filter="url(#glowGold)">
+        <use href="#cloud"/>
+      </g>
+
+      <!-- 右上红金大灯笼 -->
+      <g transform="translate(785, 185)">
+        <line x1="0" y1="-210" x2="0" y2="-110" stroke="url(#gold)" stroke-width="4"/>
+        <ellipse cx="0" cy="0" rx="92" ry="112" fill="#d51c18" stroke="url(#gold)" stroke-width="6"/>
+        <ellipse cx="0" cy="0" rx="66" ry="108" fill="none" stroke="url(#gold)" stroke-width="3.5" opacity="0.85"/>
+        <path d="M-84 0 H84 M-62 -82 C-24 -30 -24 30 -62 82 M62 -82 C24 -30 24 30 62 82"
+              stroke="url(#gold)" stroke-width="3.5" fill="none"/>
+        <rect x="-42" y="-122" width="84" height="18" rx="5" fill="url(#gold)"/>
+        <rect x="-36" y="104" width="72" height="16" rx="5" fill="url(#gold)"/>
+        <line x1="0" y1="120" x2="0" y2="205" stroke="url(#gold)" stroke-width="4"/>
+        <circle cx="0" cy="148" r="10" fill="url(#gold)"/>
+        <path d="M-18 164 L18 164 L10 215 L-10 215 Z" fill="url(#gold)" opacity="0.92"/>
+      </g>
+
+      <!-- 飘带 -->
+      <path d="M545 -20 C610 110 680 60 760 30"
+            fill="none" stroke="url(#ribbon)" stroke-width="20" stroke-linecap="round" opacity="0.9"/>
+      <path d="M640 -10 C700 140 820 90 910 150"
+            fill="none" stroke="url(#ribbon)" stroke-width="16" stroke-linecap="round" opacity="0.82"/>
+      <path d="M-20 580 C80 640 40 740 110 820"
+            fill="none" stroke="url(#ribbon)" stroke-width="18" stroke-linecap="round" opacity="0.78"/>
+      <path d="M920 780 C810 860 860 1010 760 1120"
+            fill="none" stroke="url(#ribbon)" stroke-width="22" stroke-linecap="round" opacity="0.82"/>
+      <path d="M470 1620 C560 1480 680 1500 790 1400"
+            fill="none" stroke="url(#ribbon)" stroke-width="20" stroke-linecap="round" opacity="0.82"/>
+
+      <!-- 底部剪纸角花 -->
+      <g transform="translate(85, 1490)" opacity="0.95">
+        <circle cx="0" cy="0" r="190" fill="url(#cutRed)"/>
+        <circle cx="0" cy="0" r="155" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.85"/>
+        <circle cx="0" cy="0" r="92" fill="url(#gold)" opacity="0.9"/>
+        <g fill="url(#gold)">
+          <ellipse cx="0" cy="-58" rx="26" ry="44"/>
+          <ellipse cx="0" cy="58" rx="26" ry="44"/>
+          <ellipse cx="-58" cy="0" rx="44" ry="26"/>
+          <ellipse cx="58" cy="0" rx="44" ry="26"/>
+          <ellipse cx="-42" cy="-42" rx="34" ry="22" transform="rotate(-45 -42 -42)"/>
+          <ellipse cx="42" cy="-42" rx="34" ry="22" transform="rotate(45 42 -42)"/>
+          <ellipse cx="-42" cy="42" rx="34" ry="22" transform="rotate(45 -42 42)"/>
+          <ellipse cx="42" cy="42" rx="34" ry="22" transform="rotate(-45 42 42)"/>
+        </g>
+        <circle cx="0" cy="0" r="26" fill="#d41b17"/>
+      </g>
+
+      <g transform="translate(820, 1485)" opacity="0.96">
+        <circle cx="0" cy="0" r="195" fill="url(#cutRed)"/>
+        <circle cx="0" cy="0" r="158" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.85"/>
+        <circle cx="0" cy="0" r="92" fill="url(#gold)" opacity="0.9"/>
+        <g fill="url(#gold)">
+          <ellipse cx="0" cy="-58" rx="26" ry="44"/>
+          <ellipse cx="0" cy="58" rx="26" ry="44"/>
+          <ellipse cx="-58" cy="0" rx="44" ry="26"/>
+          <ellipse cx="58" cy="0" rx="44" ry="26"/>
+          <ellipse cx="-42" cy="-42" rx="34" ry="22" transform="rotate(-45 -42 -42)"/>
+          <ellipse cx="42" cy="-42" rx="34" ry="22" transform="rotate(45 42 -42)"/>
+          <ellipse cx="-42" cy="42" rx="34" ry="22" transform="rotate(45 -42 42)"/>
+          <ellipse cx="42" cy="42" rx="34" ry="22" transform="rotate(-45 42 42)"/>
+        </g>
+        <circle cx="0" cy="0" r="26" fill="#d41b17"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="paper-grain"></div>
+  <canvas id="fw"></canvas>
+  <canvas id="particles"></canvas>
+  <div class="danmaku" id="danmaku"></div>
+  <div class="lanterns" id="lanterns"></div>
+  <div class="flash" id="flash"></div>
+
+  <main class="stage" id="stage">
+    <p class="eyebrow">HAPPY NEW YEAR</p>
+    <h1 class="title">新年快乐</h1>
+
+    <div class="countdown-panel">
+      <p class="countdown-label">
+        距离 <span id="targetYear">2027</span> 年 · 新年倒计时
+      </p>
+
+      <div class="countdown">
+        <div class="unit"><span class="num" id="dd">00</span><span class="label">天</span></div>
+        <div class="unit"><span class="num" id="hh">00</span><span class="label">时</span></div>
+        <div class="unit"><span class="num" id="mm">00</span><span class="label">分</span></div>
+        <div class="unit"><span class="num" id="ss">00</span><span class="label">秒</span></div>
+      </div>
+
+      <p class="wish" id="wish">愿新年，胜旧年</p>
+
+      <div class="btn-row">
+        <button class="btn" id="boom">🎆 点亮烟花</button>
+        <button class="btn btn-secondary" id="simulate">🎉 模拟跨年</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="couplet left" id="coupletLeft">
+    <div class="couplet-paper"><span>去岁千般皆如愿</span></div>
+    <div class="couplet-rod top"></div>
+    <div class="couplet-rod bottom"></div>
+  </div>
+
+  <div class="couplet right" id="coupletRight">
+    <div class="couplet-paper"><span>今年万事定称心</span></div>
+    <div class="couplet-rod top"></div>
+    <div class="couplet-rod bottom"></div>
+  </div>
+
+  <div class="banner" id="banner">
+    <span>李希在此祝你新年快乐</span>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 0. 闪屏触发 */
+  const flashEl = document.getElementById('flash');
+  let flashTimer = null;
+  let lastFlash = 0;
+
+  function triggerFlash() {
+    const now = performance.now();
+    if (now - lastFlash < 110) return;
+    lastFlash = now;
+    flashEl.classList.add('on');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () {
+      flashEl.classList.remove('on');
+    }, 80);
+  }
+
+  /* 1. 动态小灯笼 */
+  (function buildLanterns() {
+    const layer = document.getElementById('lanterns');
+    const defs = [
+      { left: '7%',  top: '2%', s: 0.9,  delay: 0 },
+      { left: '26%', top: '1%', s: 0.66, delay: -2.1 },
+      { left: '52%', top: '1%', s: 0.72, delay: -3.2 },
+      { left: '66%', top: '2%', s: 0.62, delay: -1.1 }
+    ];
+    defs.forEach(function (d) {
+      const el = document.createElement('div');
+      el.className = 'lantern';
+      el.style.left = d.left;
+      el.style.top = d.top;
+      el.style.setProperty('--s', d.s);
+      el.style.animationDelay = d.delay + 's, ' + d.delay + 's';
+      layer.appendChild(el);
+    });
+  })();
+
+  /* 2. 烟花引擎 */
+  const canvas = document.getElementById('fw');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0;
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const rockets = [];
+  const sparks = [];
+  const GRAVITY = 0.08;
+  const DRAG = 0.985;
+  const MAX_SPARKS = 1250;
+  const PALETTE = [44, 36, 22, 335, 190];
+
+  function pickHue() {
+    return PALETTE[Math.floor(Math.random() * PALETTE.length)] + (Math.random() * 12 - 6);
+  }
+
+  function launchRocket(x, targetY, hue) {
+    const ty = (targetY === undefined || targetY === null)
+      ? H * (0.10 + Math.random() * 0.26)
+      : targetY;
+    const dist = Math.max(H - ty, 60);
+    const vy = -Math.sqrt(2 * GRAVITY * dist);
+
+    rockets.push({
+      x: (x === undefined || x === null) ? W * (0.12 + Math.random() * 0.76) : x,
+      y: H + 8,
+      px: 0, py: 0,
+      vx: (Math.random() - 0.5) * 0.85,
+      vy: vy,
+      targetY: ty,
+      hue: (hue === undefined || hue === null) ? pickHue() : hue
+    });
+  }
+
+  function explode(x, y, hue) {
+    if (sparks.length > MAX_SPARKS) return;
+
+    triggerFlash();
+
+    const count = 50 + Math.floor(Math.random() * 48);
+    const power = 2.5 + Math.random() * 3.2;
+    const baseHue = (hue === undefined || hue === null) ? pickHue() : hue;
+
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = power * (0.25 + Math.random() * 0.95);
+      sparks.push({
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        hue: baseHue + (Math.random() - 0.5) * 40,
+        light: 64 + Math.random() * 24,
+        size: 0.9 + Math.random() * 1.7,
+        life: 1,
+        decay: 0.0085 + Math.random() * 0.012
+      });
+    }
+  }
+
+  function drawSpark(p) {
+    const alpha = p.life * 0.88;
+
+    ctx.strokeStyle = 'hsla(' + p.hue + ',100%,' + p.light + '%,' + alpha + ')';
+    ctx.lineWidth = p.size * (0.35 + p.life * 0.65);
+    ctx.beginPath();
+    ctx.moveTo(p.px, p.py);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+
+    const s = p.size * (0.55 + p.life);
+    ctx.fillStyle = 'hsla(' + p.hue + ',100%,' +
+                    Math.min(p.light + 14, 96) + '%,' + alpha + ')';
+    ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+  }
+
+  let prevTime = performance.now();
+
+  function frame(now) {
+    const dt = Math.min((now - prevTime) / 16.6667, 3);
+    prevTime = now;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.px = r.x;
+      r.py = r.y;
+      r.x += r.vx * dt;
+      r.y += r.vy * dt;
+      r.vy += GRAVITY * dt;
+
+      if (r.vy >= 0 || r.y <= r.targetY) {
+        explode(r.x, r.y, r.hue);
+        rockets.splice(i, 1);
+        continue;
+      }
+
+      ctx.strokeStyle = 'hsla(' + r.hue + ',100%,82%,0.95)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(r.px, r.py);
+      ctx.lineTo(r.x, r.y);
+      ctx.stroke();
+
+      ctx.fillStyle = 'hsla(' + r.hue + ',100%,90%,0.9)';
+      ctx.fillRect(r.x - 1.4, r.y - 1.4, 2.8, 2.8);
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.px = p.x;
+      p.py = p.y;
+      p.vx *= DRAG;
+      p.vy = p.vy * DRAG + 0.055 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= p.decay * dt;
+
+      if (p.life <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      drawSpark(p);
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function scheduleAuto() {
+    const delay = 1000 + Math.random() * 1500;
+    setTimeout(function () {
+      launchRocket();
+      if (Math.random() < 0.32) {
+        setTimeout(function () { launchRocket(); }, 240);
+      }
+      scheduleAuto();
+    }, delay);
+  }
+  setTimeout(function () {
+    launchRocket();
+    setTimeout(function () { launchRocket(); }, 340);
+    setTimeout(function () { launchRocket(); }, 680);
+    scheduleAuto();
+  }, 550);
+
+  window.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    explode(e.clientX, e.clientY, pickHue());
+  });
+
+  /* 3. 金粉飘浮粒子 */
+  const pCanvas = document.getElementById('particles');
+  const pCtx = pCanvas.getContext('2d');
+  let PW = 0, PH = 0;
+  const pDots = [];
+
+  function resizeParticles() {
+    PW = window.innerWidth;
+    PH = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    pCanvas.width = Math.floor(PW * dpr);
+    pCanvas.height = Math.floor(PH * dpr);
+    pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function initParticles() {
+    pDots.length = 0;
+    const count = 52;
+    for (let i = 0; i < count; i++) {
+      pDots.push({
+        x: Math.random() * PW,
+        y: Math.random() * PH,
+        r: 0.8 + Math.random() * 1.7,
+        speed: 0.16 + Math.random() * 0.42,
+        drift: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        hue: 38 + Math.random() * 16,
+        alphaBase: 0.24 + Math.random() * 0.38
+      });
+    }
+  }
+
+  function drawParticles(now) {
+    pCtx.clearRect(0, 0, PW, PH);
+    const t = now / 1000;
+
+    for (let i = 0; i < pDots.length; i++) {
+      const d = pDots[i];
+      d.y -= d.speed * 0.6;
+      d.x += Math.sin(t * 0.45 + d.phase) * 0.24 + d.drift * 0.08;
+
+      if (d.y < -12) {
+        d.y = PH + 12;
+        d.x = Math.random() * PW;
+      }
+      if (d.x < -12) d.x = PW + 12;
+      if (d.x > PW + 12) d.x = -12;
+
+      const a = d.alphaBase * (0.5 + 0.5 * Math.sin(t * 0.9 + d.phase));
+      if (a <= 0.02) continue;
+
+      pCtx.fillStyle = 'hsla(' + d.hue + ',100%,76%,' + a.toFixed(3) + ')';
+      pCtx.beginPath();
+      pCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      pCtx.fill();
+    }
+
+    requestAnimationFrame(drawParticles);
+  }
+
+  resizeParticles();
+  initParticles();
+  requestAnimationFrame(drawParticles);
+  window.addEventListener('resize', function () {
+    resizeParticles();
+    initParticles();
+  });
+
+  /* 4. 齐射 & 画卷对联 & 横幅 */
+  function fireworksVolley(count) {
+    const n = count || 10;
+    for (let i = 0; i < n; i++) {
+      (function (k) {
+        setTimeout(function () {
+          launchRocket(null, null, pickHue());
+        }, k * 130);
+      })(i);
+    }
+  }
+
+  const bannerEl = document.getElementById('banner');
+  const coupletLeftEl = document.getElementById('coupletLeft');
+  const coupletRightEl = document.getElementById('coupletRight');
+
+  function showCouplets() {
+    coupletLeftEl.classList.add('show');
+    coupletRightEl.classList.add('show');
+  }
+
+  function showBanner() {
+    bannerEl.classList.remove('show');
+    void bannerEl.offsetWidth;
+    bannerEl.classList.add('show');
+  }
+
+  /* 5. 弹幕祝福 */
+  const DANMAKU_TEXTS = [
+    '新年快乐，万事顺遂',
+    '愿所求皆如愿',
+    '岁岁平安，年年有余',
+    '愿你被世界温柔以待',
+    '前路浩浩荡荡，万事皆可期待',
+    '愿新年胜旧年',
+    '喜乐长安，得偿所愿',
+    '年年有今日，岁岁有今朝',
+    '愿星河长明，灯火常安',
+    '好运正在向你奔来',
+    '愿你三餐四季，温暖有趣',
+    '新岁序开，共赴新程',
+    '愿日子清透，世事温柔',
+    '所行皆坦途，所遇皆良善',
+    '愿欢愉胜意，万事尽可期',
+    '来日可期，来年可待',
+    '平安喜乐，万事胜意',
+    '愿光风霁月，岁岁无忧',
+    '新年如意，心想事成',
+    '愿你眼中有光，心中有暖',
+    '愿旧疾当愈，新年可期',
+    '愿所念之人，平安喜乐',
+    '岁岁常欢愉，年年皆胜意',
+    '愿岁月静好，幸福绵长'
+  ];
+
+  const DANMAKU_COLORS = [
+    '#fff2c2', '#ffe08a', '#ffe9b8', '#fff7df',
+    '#ffd56b', '#ffebb3', '#f8dc96'
+  ];
+
+  const TRACK_TOPS = [14, 23, 32, 41, 50, 59];
+  const danmakuLayer = document.getElementById('danmaku');
+  let danmakuStarted = false;
+  let danmakuTimer = null;
+  let danmakuQueue = [];
+  let trackFreeAt = TRACK_TOPS.map(function () { return 0; });
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function nextDanmakuText() {
+    if (danmakuQueue.length === 0) {
+      danmakuQueue = shuffle(DANMAKU_TEXTS.slice());
+    }
+    return danmakuQueue.pop();
+  }
+
+  function spawnDanmaku() {
+    if (!danmakuStarted) return;
+
+    const now = performance.now();
+    const freeTracks = [];
+    for (let i = 0; i < TRACK_TOPS.length; i++) {
+      if (trackFreeAt[i] <= now) freeTracks.push(i);
+    }
+
+    if (freeTracks.length === 0) {
+      danmakuTimer = setTimeout(spawnDanmaku, 350);
+      return;
+    }
+
+    const track = freeTracks[Math.floor(Math.random() * freeTracks.length)];
+    const text = nextDanmakuText();
+    const color = DANMAKU_COLORS[Math.floor(Math.random() * DANMAKU_COLORS.length)];
+    const duration = 13 + Math.random() * 9;
+    const fontSize = 16 + Math.random() * 9;
+    const opacity = 0.68 + Math.random() * 0.28;
+
+    const el = document.createElement('div');
+    el.className = 'danmaku-item';
+    el.textContent = text;
+    el.style.top = TRACK_TOPS[track] + '%';
+    el.style.fontSize = fontSize.toFixed(1) + 'px';
+    el.style.color = color;
+    el.style.opacity = opacity.toFixed(2);
+    el.style.animationDuration = duration.toFixed(2) + 's';
+    el.style.textShadow =
+      '0 2px 6px rgba(90, 0, 0, 0.85), 0 0 14px rgba(255, 205, 90, 0.55)';
+
+    el.addEventListener('animationend', function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+
+    danmakuLayer.appendChild(el);
+    trackFreeAt[track] = now + duration * 1000 * 0.38;
+
+    const nextDelay = 600 + Math.random() * 1100;
+    danmakuTimer = setTimeout(spawnDanmaku, nextDelay);
+  }
+
+  function startDanmaku() {
+    if (danmakuStarted) return;
+    danmakuStarted = true;
+    danmakuQueue = shuffle(DANMAKU_TEXTS.slice());
+    trackFreeAt = TRACK_TOPS.map(function () { return 0; });
+    spawnDanmaku();
+  }
+
+  /* 6. 倒计时 */
+  const $year = document.getElementById('targetYear');
+  const $dd = document.getElementById('dd');
+  const $hh = document.getElementById('hh');
+  const $mm = document.getElementById('mm');
+  const $ss = document.getElementById('ss');
+  const stageEl = document.getElementById('stage');
+
+  function nextNewYear() {
+    const now = new Date();
+    return new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0, 0);
+  }
+
+  let target = nextNewYear();
+  $year.textContent = target.getFullYear();
+
+  function pad(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  let countdownEnded = false;
+
+  function clearCountdown() {
+    $dd.textContent = '';
+    $hh.textContent = '';
+    $mm.textContent = '';
+    $ss.textContent = '';
+    countdownEnded = true;
+  }
+
+  function triggerNewYear() {
+    if (countdownEnded) return;
+    countdownEnded = true;
+
+    fireworksVolley(10);
+    clearCountdown();
+    stageEl.classList.add('ended');
+
+    stageEl.classList.add('shake');
+    setTimeout(function () {
+      stageEl.classList.remove('shake');
+    }, 650);
+
+    showCouplets();
+    showBanner();
+    startDanmaku();
+  }
+
+  function updateCountdown() {
+    if (countdownEnded) return;
+
+    let diff = target.getTime() - Date.now();
+
+    if (diff <= 0) {
+      triggerNewYear();
+      return;
+    }
+
+    const days  = Math.floor(diff / 86400000);
+    const hours = Math.floor(diff / 3600000) % 24;
+    const mins  = Math.floor(diff / 60000) % 60;
+    const secs  = Math.floor(diff / 1000) % 60;
+
+    $dd.textContent = pad(days);
+    $hh.textContent = pad(hours);
+    $mm.textContent = pad(mins);
+    $ss.textContent = pad(secs);
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown, 250);
+
+  /* 7. 祝福语 & 按钮 */
+  const WISHES = [
+    '愿新年，胜旧年',
+    '岁岁常欢愉，年年皆胜意',
+    '所求皆如愿，所行化坦途',
+    '愿山河无恙，人间皆安',
+    '暴富暴瘦，好运连连',
+    '往事清零，未来可期',
+    '平安喜乐，万事胜意',
+    '新的一年，闪闪发光'
+  ];
+
+  const $wish = document.getElementById('wish');
+  const $btn = document.getElementById('boom');
+  let wishIndex = 0;
+
+  $wish.textContent = WISHES[0];
+
+  function nextWish() {
+    wishIndex = (wishIndex + 1) % WISHES.length;
+    $wish.style.opacity = '0';
+    setTimeout(function () {
+      $wish.textContent = WISHES[wishIndex];
+      $wish.style.opacity = '1';
+    }, 240);
+  }
+
+  $btn.addEventListener('click', function () {
+    nextWish();
+    for (let i = 0; i < 5; i++) {
+      setTimeout(function () {
+        launchRocket(
+          W * (0.15 + Math.random() * 0.7),
+          H * (0.10 + Math.random() * 0.28),
+          pickHue()
+        );
+      }, i * 140);
+    }
+  });
+
+  const $simulate = document.getElementById('simulate');
+  $simulate.addEventListener('click', function () {
+    triggerNewYear();
+  });
+
+})();
+</script>
+</body>
+</html>
